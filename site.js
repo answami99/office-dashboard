@@ -4,10 +4,12 @@ if (window === window.top) {
   frame.title = 'Office Dashboard';
   frame.allow = 'clipboard-read; clipboard-write';
   const status = document.getElementById('status');
-  const link = document.getElementById('direct');
+  const endpoint = 'https://script.google.com/macros/s/AKfycbzcY6mPRNypi0yK14iya3p98J4kgfeICcXp6fWEGbQKxWEJSPOiFuf93kFl12SqWPQN/exec';
   const timeout = setTimeout(() => {
-    status.textContent = 'If your browser blocks the workspace here, open it directly.';
-  }, 12000);
+    document.body.className = 'blocked';
+    status.hidden = false;
+    status.textContent = 'Unable to connect. Allow site storage for this dashboard and reload the page.';
+  }, 30000);
   window.addEventListener('message', function ready(event) {
     if (!/^https:\/\/(?:[a-z0-9-]+\.)*googleusercontent\.com$/.test(event.origin) || !event.source) return;
     if (event.data === 'office-handshake-20') {
@@ -18,6 +20,6 @@ if (window === window.top) {
       document.body.className = 'ready';
     }
   });
-  frame.src = link.href + '?embed=1';
+  frame.src = endpoint + '?embed=1';
   document.body.appendChild(frame);
 }

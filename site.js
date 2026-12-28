@@ -1,3 +1,29 @@
+function dictate37(port){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ let rec,finished=false,timer;
+ const send=data=>port.postMessage(data);
+ const finish=(error='')=>{
+  if(finished)return;
+  finished=true;clearTimeout(timer);send({done:true,error});port.close()
+ };
+ if(!Speech)return finish('unsupported');
+ try{
+  rec=new Speech();rec.lang='hi-IN';rec.interimResults=true;rec.continuous=false;
+  port.onmessage=({data})=>{if(data==='stop')rec.stop();else{finish();rec.abort()}};
+  rec.onstart=()=>send({listening:true});
+  rec.onresult=e=>{
+   if(finished)return;
+   let text='',partial='';
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const r=e.results[i];if(r.isFinal)text+=r[0].transcript;else partial+=r[0].transcript
+   }
+   send({text,partial})
+  };
+  rec.onerror=e=>finish(e.error);rec.onend=()=>finish();
+  timer=setTimeout(()=>{finish('timeout');rec.abort()},60000);
+  send({ready:true});rec.start()
+ }catch{finish('unavailable')}
+}
 // Only the dashboard frame receives a private port for its browser session.
 if (window === window.top) {
   const frame = document.createElement('iframe');
@@ -16,6 +42,17 @@ if (window === window.top) {
       let peer = event.source;
       for (let i = 0; i < 6 && peer && peer !== frame.contentWindow && peer !== window; i++) peer = peer.parent;
       if (peer !== frame.contentWindow) return;
+      window.addEventListener('message', e => {
+        if (e.source !== event.source || e.origin !== event.origin ||
+            e.data !== 'office-hindi-37' || !e.ports[0]) return;
+        const port = e.ports[0];
+        if (document.hidden || (navigator.userActivation && !navigator.userActivation.isActive)) {
+          port.postMessage({done:true,error:'not-allowed'});
+          port.close();
+          return;
+        }
+        dictate37(port);
+      });
       const slot = 'office-session-29:' + endpoint;
       const channel = new MessageChannel();
       channel.port1.onmessage = ({data}) => {

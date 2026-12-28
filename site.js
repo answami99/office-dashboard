@@ -1,31 +1,63 @@
-function listen39(port){
- const Engine=window.SpeechRecognition||window.webkitSpeechRecognition;
- let rec,closed=false,timer;
- const finish=(error='')=>{
-  if(closed)return;
-  closed=true;clearTimeout(timer);window.removeEventListener('pagehide',cancel);
-  document.removeEventListener('visibilitychange',hide);
-  port.postMessage({done:true,error});port.close();
-  if(rec)try{rec.abort()}catch{}
- };
- const cancel=()=>finish(),hide=()=>{if(document.hidden)cancel()};
- if(!Engine||document.hidden)return finish('unsupported');
- if(navigator.userActivation&&!navigator.userActivation.isActive)return finish('gesture');
- try{
-  rec=new Engine();rec.lang='hi-IN';rec.interimResults=true;rec.continuous=false;
-  window.addEventListener('pagehide',cancel);document.addEventListener('visibilitychange',hide);
-  port.onmessage=({data})=>{
-   if(data!=='stop')return cancel();
-   clearTimeout(timer);timer=setTimeout(cancel,2000);try{rec.stop()}catch{cancel()}
-  };
-  rec.onstart=()=>{if(closed)return;clearTimeout(timer);timer=setTimeout(cancel,60000);port.postMessage({listening:true})};
-  rec.onresult=e=>{
-   if(!closed)port.postMessage({transcript:Array.from(e.results,r=>r[0].transcript.trim()).filter(Boolean).join(' ')})
-  };
-  rec.onerror=e=>finish(e.error);rec.onend=cancel;
-  timer=setTimeout(()=>finish('timeout'),15000);
-  port.postMessage({ready:true});rec.start()
- }catch{finish('unsupported')}
+function record40(port){
+ let stream,ctx,source,node,closed=false,frames=[],count=0,silent=0,speech=0,queued=0;
+ const send=obj=>port.postMessage(obj);
+ const stopTracks=()=>stream?.getTracks().forEach(t=>t.stop());
+ function flush(){
+  if(speech>=.12){
+   const ratio=ctx.sampleRate/16000,n=Math.floor(count/ratio),buf=new ArrayBuffer(44+n*2),view=new DataView(buf);
+   const label=(at,s)=>{for(let i=0;i<s.length;i++)view.setUint8(at+i,s.charCodeAt(i))};
+   const int=(i,v)=>view.setUint32(i,v,true),short=(i,v)=>view.setInt16(i,v,true);
+   label(0,'RIFF');int(4,36+2*n);label(8,'WAVEfmt ');int(16,16);short(20,1);short(22,1);int(24,16000);int(28,32000);short(32,2);short(34,16);label(36,'data');int(40,n*2);
+   const samples=new Float32Array(count);let j=0;
+   for(const a of frames){samples.set(a,j);j+=a.length}
+   for(let i=0;i<n;i++){
+    const start=Math.floor(i*ratio),end=Math.min(count,Math.max(start+1,Math.floor((i+1)*ratio)));
+    let sum=0;for(let k=start;k<end;k++)sum+=samples[k];
+    short(44+2*i,Math.round(32767*Math.max(-1,Math.min(1,sum/(end-start)))))
+   }
+   queued++;port.postMessage({wav:buf},[buf])
+  }
+  frames=[];count=0;speech=silent=0
+ }
+ function finish(save,error=''){
+  if(closed)return;closed=true;
+  clearTimeout(timer);document.removeEventListener('visibilitychange',hide);window.removeEventListener('pagehide',abort);
+  if(node){node.onaudioprocess=null;node.disconnect()}source?.disconnect();stopTracks();
+  if(save&&ctx)flush();
+  ctx?.close().catch(()=>{});send({done:true,error});port.close()
+ }
+ const abort=()=>finish(false),hide=()=>{if(document.hidden)finish(true)};
+ let timer=setTimeout(()=>finish(false,'timeout'),30000);
+ port.onmessage=({data})=>{if(data==='ack'){queued--;return}finish(data==='stop')};
+ if(document.hidden||navigator.userActivation&&!navigator.userActivation.isActive)return finish(false,'gesture');
+ if(!navigator.mediaDevices?.getUserMedia)return finish(false,'unsupported');
+ document.addEventListener('visibilitychange',hide);window.addEventListener('pagehide',abort);
+ send({ready:true});
+ (async()=>{
+  try{
+   ctx=new (window.AudioContext||window.webkitAudioContext)();
+   const resume=ctx.resume().catch(()=>{});
+   stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   if(closed)return stopTracks();
+   stream.getAudioTracks()[0].onended=()=>finish(true);
+   await resume;if(closed)return;
+   if(ctx.state!=='running')return finish(false,'gesture');
+   source=ctx.createMediaStreamSource(stream);node=ctx.createScriptProcessor(4096,1,1);
+   node.onaudioprocess=e=>{
+    if(closed)return;
+    const a=e.inputBuffer.getChannelData(0),dt=a.length/ctx.sampleRate;
+    let power=0;for(let i=0;i<a.length;i++)power+=a[i]*a[i];
+    const level=Math.sqrt(power/a.length);
+    frames.push(a.slice());count+=a.length;
+    if(level>.006){speech+=dt;silent=0}else silent+=dt;
+    send({level:Math.min(1,level*14)});
+    if(count>=ctx.sampleRate*21||count>=ctx.sampleRate*3&&silent>.68)flush();
+    if(queued>=4)finish(false,'slow')
+   };
+   source.connect(node);node.connect(ctx.destination);
+   send({listening:true});clearTimeout(timer);timer=setTimeout(()=>finish(true),180000)
+  }catch(e){finish(false,e.name||'audio')}
+ })()
 }
 // Only the dashboard frame receives a private port for its browser session.
 if (window === window.top) {
@@ -47,9 +79,9 @@ if (window === window.top) {
       if (peer !== frame.contentWindow) return;
       window.addEventListener('message', e => {
         if (e.source !== event.source || e.origin !== event.origin ||
-            e.data !== 'office-hindi-39' || !e.ports[0]) return;
+            e.data !== 'office-hindi-40' || !e.ports[0]) return;
         const port = e.ports[0];
-        listen39(port);
+        record40(port);
       });
       const slot = 'office-session-29:' + endpoint;
       const channel = new MessageChannel();

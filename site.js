@@ -7,6 +7,15 @@ if (window === window.top) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#201815' : '#fbf8ed');
   }
   try { paint(localStorage.getItem(themeSlot)); } catch {}
+  // Before the workspace reports its selection, match the phone's appearance.
+  // Never treat this fallback as a saved dashboard preference.
+  const preferred = window.matchMedia('(prefers-color-scheme: dark)');
+  function followDevice() {
+    if (document.documentElement.dataset.appearance) return;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', preferred.matches ? '#201815' : '#fbf8ed');
+  }
+  followDevice();
+  preferred.addEventListener?.('change', followDevice);
   const frame = document.createElement('iframe');
   frame.title = 'Office Dashboard';
   frame.allow = 'clipboard-read; clipboard-write';

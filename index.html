@@ -12,6 +12,7 @@
 <style>
 *{box-sizing:border-box}html{--page:#fbf8ed;--ink:#2c2926;color-scheme:light}
 html[data-appearance=dark]{--page:#201815;--ink:#fff6e5;color-scheme:dark}
+@media(prefers-color-scheme:dark){html:not([data-appearance]){--page:#201815;--ink:#fff6e5;color-scheme:dark}}
 html,body{background:var(--page);min-height:100%;overscroll-behavior:none}
 body{margin:0;color:var(--ink);font:15px system-ui,sans-serif}#status{position:fixed;top:40%;left:10%;right:10%;text-align:center}iframe{position:fixed;display:block;top:env(safe-area-inset-top,0px);left:env(safe-area-inset-left,0px);
 width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
@@ -24,6 +25,6 @@ body:not(.ready):not(.blocked)::before{content:"";position:fixed;inset:calc(50% 
 </head>
 <body>
 <p role="status" id="status" hidden></p>
-<script src="./site.js?v=42"></script>
+<script src="./site.js?v=42.1"></script>
 </body>
 </html>

@@ -1,21 +1,26 @@
 // Only the dashboard frame receives a private port for its browser session.
 if (window === window.top) {
   const themeSlot = 'office-dashboard-appearance';
+  const root = document.documentElement;
+  const scheme = document.querySelector('meta[name="color-scheme"]');
   function paint(mode) {
     if (mode !== 'dark' && mode !== 'light') return;
-    document.documentElement.dataset.appearance = mode;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#201815' : '#fbf8ed');
+    const color = mode === 'dark' ? '#201815' : '#fbf8ed';
+    root.dataset.appearance = mode;
+    root.style.colorScheme = 'only ' + mode;
+    root.style.backgroundColor = document.body.style.backgroundColor = color;
+    scheme.content = mode;
+    const previous = document.querySelector('meta[name="theme-color"]');
+    if (previous.content !== color) {
+      const tag = document.createElement('meta');
+      tag.name = 'theme-color';
+      tag.content = color;
+      previous.replaceWith(tag);
+    }
   }
+  // Allow the embedded dashboard to supply the initial choice on a new device.
   try { paint(localStorage.getItem(themeSlot)); } catch {}
-  // Before the workspace reports its selection, match the phone's appearance.
-  // Never treat this fallback as a saved dashboard preference.
-  const preferred = window.matchMedia('(prefers-color-scheme: dark)');
-  function followDevice() {
-    if (document.documentElement.dataset.appearance) return;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', preferred.matches ? '#201815' : '#fbf8ed');
-  }
-  followDevice();
-  preferred.addEventListener?.('change', followDevice);
+  window.addEventListener('pageshow', () => paint(root.dataset.appearance));
   const frame = document.createElement('iframe');
   frame.title = 'Office Dashboard';
   frame.allow = 'clipboard-read; clipboard-write';

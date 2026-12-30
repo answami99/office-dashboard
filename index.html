@@ -10,8 +10,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src https://script.google.com https://*.googleusercontent.com; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'self'">
 <title>Office Dashboard</title>
 <style>
-*{box-sizing:border-box}html{--page:#fbf8ed;--ink:#2c2926;color-scheme:light}
-html[data-appearance=dark]{--page:#201815;--ink:#fff6e5;color-scheme:dark}
+*{box-sizing:border-box}html{--page:#fbf8ed;--ink:#272522;--gold:#ffbb1c;color-scheme:light}
+html[data-appearance=dark]{--page:#201815;--ink:#fff6e5;--gold:#ffbf39;color-scheme:dark}
 html[data-appearance=light]{color-scheme:only light}
 .edge{position:fixed;left:0;right:0;z-index:2;pointer-events:none;background-color:var(--page)}
 .edge.top{top:0;height:env(safe-area-inset-top,0px)}
@@ -23,10 +23,7 @@ height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px
 height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
 border:0;background:var(--page)}
 body{overflow:hidden}body.ready #status{display:none}body.blocked iframe{visibility:hidden}
-body.ready .loading45,body.blocked .loading45{display:none}
-body:not(.ready) iframe{opacity:0}
-body.ready iframe{opacity:1}
-.seal46{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;background:var(--gold,#ffbb1c);border-radius:50%;box-shadow:inset 0 1px #fff9e76b,0 2px #b67d17,0 5px 12px #3423191c}
+body.ready .loading45,body.blocked .seal46{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;background:var(--gold,#ffbb1c);border-radius:50%;box-shadow:inset 0 1px #fff9e76b,0 2px #b67d17,0 5px 12px #3423191c}
 .seal46 svg{width:100%;height:100%;stroke:#372735;fill:none;stroke-width:1.3;stroke-linecap:round}
 .signaltrack{opacity:.45}.signaltravel{stroke:#342339;stroke-width:3;stroke-dasharray:16 84;animation:orbit13 8s linear infinite}.signalcore{fill:#7041a1;stroke:none}.signalhalo{stroke:#694699;opacity:.46;transform-origin:24px 24px;animation:breathe13 4s ease-in-out infinite}
 @keyframes orbit13{to{stroke-dashoffset:-100}}@keyframes breathe13{50%{transform:scale(.65);opacity:.16}}
@@ -34,7 +31,7 @@ body.ready iframe{opacity:1}
 .loading45{display:none}
 body:not(.ready) iframe{opacity:0}
 body.ready iframe{opacity:1}
-.loading45{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;font:14px system-ui,sans-serif}
+.loading45{position:fixed;inset:0;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;font:14px system-ui,sans-serif}
 .loading45 strong,#box header{font:580 23px/1.3 system-ui,sans-serif;letter-spacing:-.9px}
 .loading45 small,#box header small{font:500 11px system-ui;letter-spacing:0;opacity:.72;white-space:nowrap}
 .loading45 .status45{opacity:.72;margin-top:9px;font-size:13px}

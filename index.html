@@ -23,12 +23,12 @@ height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px
 height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
 border:0;background:var(--page)}
 body{overflow:hidden}body.ready #status{display:none}body.blocked iframe{visibility:hidden}
-body.ready .loading45,body.blocked .seal46{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;background:var(--gold,#ffbb1c);border-radius:50%;box-shadow:inset 0 1px #fff9e76b,0 2px #b67d17,0 5px 12px #3423191c}
+.seal46{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;background:var(--gold,#ffbb1c);border-radius:50%;box-shadow:inset 0 1px #fff9e76b,0 2px #b67d17,0 5px 12px #3423191c}
 .seal46 svg{width:100%;height:100%;stroke:#372735;fill:none;stroke-width:1.3;stroke-linecap:round}
 .signaltrack{opacity:.45}.signaltravel{stroke:#342339;stroke-width:3;stroke-dasharray:16 84;animation:orbit13 8s linear infinite}.signalcore{fill:#7041a1;stroke:none}.signalhalo{stroke:#694699;opacity:.46;transform-origin:24px 24px;animation:breathe13 4s ease-in-out infinite}
 @keyframes orbit13{to{stroke-dashoffset:-100}}@keyframes breathe13{50%{transform:scale(.65);opacity:.16}}
 @media(prefers-reduced-motion:reduce){.signaltravel,.signalhalo{animation:none!important}}
-.loading45{display:none}
+body.ready .loading45,body.blocked .loading45{display:none}
 body:not(.ready) iframe{opacity:0}
 body.ready iframe{opacity:1}
 .loading45{position:fixed;inset:0;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;font:14px system-ui,sans-serif}

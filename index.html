@@ -26,6 +26,14 @@ body{overflow:hidden}body.ready #status{display:none}body.blocked iframe{visibil
 body.ready .loading45,body.blocked .loading45{display:none}
 body:not(.ready) iframe{opacity:0}
 body.ready iframe{opacity:1}
+.seal46{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 18px;background:var(--gold,#ffbb1c);border-radius:50%;box-shadow:inset 0 1px #fff9e76b,0 2px #b67d17,0 5px 12px #3423191c}
+.seal46 svg{width:100%;height:100%;stroke:#372735;fill:none;stroke-width:1.3;stroke-linecap:round}
+.signaltrack{opacity:.45}.signaltravel{stroke:#342339;stroke-width:3;stroke-dasharray:16 84;animation:orbit13 8s linear infinite}.signalcore{fill:#7041a1;stroke:none}.signalhalo{stroke:#694699;opacity:.46;transform-origin:24px 24px;animation:breathe13 4s ease-in-out infinite}
+@keyframes orbit13{to{stroke-dashoffset:-100}}@keyframes breathe13{50%{transform:scale(.65);opacity:.16}}
+@media(prefers-reduced-motion:reduce){.signaltravel,.signalhalo{animation:none!important}}
+.loading45{display:none}
+body:not(.ready) iframe{opacity:0}
+body.ready iframe{opacity:1}
 .seal46{display:grid;place-items:center;color:var(--violet,#7957a6);margin:0 auto 18px;width:58px;height:58px;border:1px solid #9465b232;border-radius:16px;background:linear-gradient(150deg,#9977bc18,#ffbf3210);box-shadow:inset 0 1px #fff7db38,0 2px 1px #32152a14,0 9px 20px -10px #43246136}
 [data-appearance=dark] .seal46{color:#dabafa}
 .seal46 svg{width:46px;height:46px}
@@ -41,7 +49,7 @@ body.ready iframe{opacity:1}
 </head>
 <body>
 <div aria-hidden="true" class="edge top"></div><div aria-hidden="true" class="edge bottom"></div>
-<div class="loading45" id="startup" role="status"><div class="seal46" aria-hidden="true"><svg viewBox="0 0 56 56" fill="none" stroke-width="2.6" stroke-linecap="round"><path stroke="currentColor" d="M7 25 28 11l21 14M12 27v17h32V27M20 43V27h16v16"/><path stroke="#d4941c" d="M20 34h16"/></svg></div><strong>Office Dashboard <small>by aD</small></strong><span class="status45">Connecting to your office…</span><div class="track45" aria-hidden="true"></div></div>
+<div class="loading45" id="startup" role="status"><span class="signalmark seal46" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="signaltrack" d="M8 27C8 10 27 5 37 16S39 39 24 39 5 27 15 17 37 13 37 27"/><path class="signaltravel" d="M8 27C8 10 27 5 37 16S39 39 24 39 5 27 15 17 37 13 37 27" pathLength="100"/><circle class="signalcore" cx="24" cy="24" r="3"/><circle class="signalhalo" cx="24" cy="24" r="8"/></svg></span><strong>Office Dashboard <small>by aD</small></strong><span class="status45">Connecting to your office…</span><div class="track45" aria-hidden="true"></div></div>
 <p role="status" id="status" hidden></p>
 <script src="./site.js?v=44"></script>
 </body>
